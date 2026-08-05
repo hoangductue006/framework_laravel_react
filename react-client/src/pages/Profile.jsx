@@ -1,57 +1,49 @@
-import { useEffect,useState } from "react";
-import api from "../api/axios";
+import { useEffect, useState } from "react";
+import { profile, logout } from "../api/auth";
+import { useNavigate } from "react-router-dom";
 
+function Profile() {
+  const navigate = useNavigate();
 
-function Profile(){
+  const [user, setUser] = useState({});
 
-    const [user,setUser] = useState(null);
+  useEffect(() => {
+    profile().then((res) => {
+      setUser(res.data);
+    });
+  }, []);
 
+  const handleLogout = async () => {
+    await logout();
 
-    useEffect(()=>{
+    localStorage.removeItem("token");
 
-        api.get("/user")
-        .then(res=>{
+    navigate("/login");
+  };
 
-            setUser(res.data);
+  return (
+    <div className="max-w-xl mx-auto mt-10">
+      <div className="bg-white rounded-xl shadow-xl p-8">
+        <div className="text-center">
+          <img
+            src="https://ui-avatars.com/api/?name=User"
+            className="w-24 h-24 rounded-full mx-auto"
+          />
 
-        })
-        .catch(err=>{
+          <h2 className="text-2xl font-bold mt-4">{user.name}</h2>
 
-            console.log(err);
-
-        });
-
-
-    },[]);
-
-
-    return(
-        <div>
-
-            <h1>Thông tin User</h1>
-
-            {
-                user && (
-                    <>
-                        <p>
-                            Name: {user.name}
-                        </p>
-
-                        <p>
-                            Email: {user.email}
-                        </p>
-
-                        <p>
-                            Role: {user.role}
-                        </p>
-                    </>
-                )
-            }
-
+          <p className="text-gray-500">{user.email}</p>
         </div>
-    )
 
+        <button
+          onClick={handleLogout}
+          className="w-full mt-8 bg-red-500 text-white p-3 rounded-lg"
+        >
+          Logout
+        </button>
+      </div>
+    </div>
+  );
 }
-
 
 export default Profile;
